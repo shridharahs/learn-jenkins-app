@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -12,40 +11,26 @@ pipeline {
             }
             steps {
                 sh '''
-                    echo "===== Environment Details ====="
-                    ls -la
+                    echo "===== Environment ====="
                     node --version
                     npm --version
-                    npm config get registry
-                    npm config get omit
-                    npm config get legacy-peer-deps
 
-                    echo "===== Installing Dependencies ====="
+                    echo "===== DNS Resolution ====="
+                    node -e "require('dns').lookup('registry.npmjs.org', console.log)"
 
-                    npm ci --verbose
-                    NPM_STATUS=$?
+                    echo "===== NPM Connectivity ====="
+                    npm ping
 
-                    if [ "$NPM_STATUS" -ne 0 ]; then
-                        echo "===== npm ci failed ====="
-                        echo "Exit code: $NPM_STATUS"
+                    echo "===== Install Dependencies ====="
+                    npm ci --verbose || exit 1
 
-                        LOG_FILE=$(ls -t /home/node/.npm/_logs/*debug-0.log 2>/dev/null | head -1)
-
-                        if [ -n "$LOG_FILE" ]; then
-                            echo "===== Latest npm debug log ====="
-                            tail -n 80 "$LOG_FILE"
-                        fi
-
-                        exit "$NPM_STATUS"
-                    fi
-
-                    echo "===== Checking react-scripts ====="
+                    echo "===== Verify React Scripts ====="
                     npm ls react-scripts
 
-                    echo "===== Building React Application ====="
+                    echo "===== Build Application ====="
                     npm run build
 
-                    echo "===== Build Output ====="
+                    echo "===== Build Completed ====="
                     ls -la
                 '''
             }
