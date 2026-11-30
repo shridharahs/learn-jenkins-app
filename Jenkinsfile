@@ -15,6 +15,18 @@ pipeline {
                     node --version
                     npm --version
 
+                    echo "===== DNS Configuration ====="
+                    cat /etc/resolv.conf
+
+                    echo "===== Container Network ====="
+                    hostname -i
+
+                    echo "===== DNS Lookup ====="
+                    node -e "require('dns').lookup('registry.npmjs.org', console.log)"
+
+                    echo "===== npm Connectivity ====="
+                    npm ping
+
                     echo "===== DNS Resolution ====="
                     node -e "require('dns').lookup('registry.npmjs.org', console.log)"
 
