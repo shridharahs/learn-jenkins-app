@@ -7,7 +7,7 @@ pipeline {
             agent {
                 docker {
                     image 'node:18-alpine'
-                    args '--network install-jenkins-docker_jenkins'
+                    args '--dns 192.168.65.7'
                     reuseNode true
                 }
             }
